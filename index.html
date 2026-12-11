@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyFit — 情緒與作息體態管理</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#F8FBFF',
+              100: '#EFF6FF',
+              200: '#DBEAFE',
+            },
+            sage: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              200: '#BAE6FD',
+              500: '#38BDF8',
+              600: '#0284C7',
+              700: '#0369A1',
+            },
+            clay: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FED7AA',
+              500: '#FB923C',
+              600: '#EA580C',
+            },
+            ink: {
+              800: '#1E293B',
+              600: '#475569',
+              400: '#94A3B8',
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(2, 132, 199, 0.12)',
+            'phone': '0 25px 60px -15px rgba(2, 132, 199, 0.22), 0 0 0 10px #1E293B',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-main: #FFFDF0;
+      --bg-dot: #FDE68A;
+      --card-from: #F59E0B;
+      --card-to: #D97706;
+      --accent-main: #D97706;
+      --accent-dark: #B45309;
+      --accent-soft: #FEF3C7;
+      --accent-soft-text: #92400E;
+      --border-soft: #FDE68A;
+    }
+    body {
+      background-color: var(--bg-main);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      transition: background-color 0.45s ease;
+    }
+    /* 隱藏手機畫面捲軸但保留捲動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .chip-btn {
+      color: #1E293B;
+      background-color: #FFFFFF;
+      border-color: var(--border-soft);
+      box-shadow: 0 2px 0 var(--border-soft);
+    }
+    .chip-btn:hover {
+      background-color: var(--accent-soft);
+    }
+    .chip-active {
+      background-color: var(--accent-main) !important;
+      color: #FFFFFF !important;
+      border-color: var(--accent-dark) !important;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.15) !important;
+      transform: translateY(1px);
+      font-weight: 700;
+    }
+    .dynamic-hero-card {
+      background: linear-gradient(135deg, var(--card-from), var(--card-to));
+      transition: background 0.45s ease;
+    }
+    .dynamic-soft-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent-soft-text);
+      border-color: var(--border-soft);
+      transition: all 0.35s ease;
+    }
+    .dynamic-border {
+      border-color: var(--border-soft) !important;
+      transition: border-color 0.35s ease;
+    }
+    .dynamic-submit-btn {
+      background: linear-gradient(90deg, var(--card-from), var(--card-to));
+      transition: all 0.35s ease;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-ink-800 antialiased flex flex-col">
+
+  <!-- 頂部課堂演示控制台 -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-cream-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- 極簡耐看黑白灰 iOS 質感風 DailyFit Logo -->
+        <div class="w-11 h-11 rounded-[15px] bg-gradient-to-br from-[#27272A] via-[#18181B] to-[#09090B] p-[1px] shadow-md shadow-slate-300/80 shrink-0">
+          <div class="w-full h-full rounded-[14px] bg-gradient-to-b from-white/12 to-transparent flex items-center justify-center">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="dfSilverArc" x1="20" y1="32" x2="48" y2="20" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#D4D4D8"/>
+                  <stop offset="100%" stop-color="#FFFFFF"/>
+                </linearGradient>
+              </defs>
+              <!-- 象徵每日循環的冷銀灰開口圓環 -->
+              <path d="M47.5 36.5C45.3 44.3 38.2 50 29.8 50C19.6 50 11.5 41.9 11.5 31.8C11.5 21.6 19.6 13.5 29.8 13.5C35.2 13.5 40.1 15.8 43.4 19.5" stroke="#A1A1AA" stroke-width="5.2" stroke-linecap="round"/>
+              <!-- 象徵健康打卡與輕盈上升的純白銀漸層弧形勾勾 -->
+              <path d="M23.5 32.5L29.5 38.5L48.5 19.5" stroke="url(#dfSilverArc)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 極簡純白小亮點 -->
+              <circle cx="49" cy="29.5" r="2.8" fill="#FFFFFF" fill-opacity="0.95"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg text-ink-800 tracking-tight">DailyFit</h1>
+            <span id="header-status-pill" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold transition-colors">🟡 今日狀態：勉強可接受</span>
+          </div>
+          <p class="text-xs text-ink-600 hidden sm:block">核心理念：依當日身體與飲食狀態自動切換介面燈號（淺綠極佳／淺黃注意／淺紅改進）</p>
+        </div>
+      </div>
+
+      <!-- 課堂 Demo 一鍵情境按鈕 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-ink-600 hidden md:inline">一鍵測試燈號：</span>
+        <button onclick="applyDemoScenario('A')" class="text-xs px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-700 font-medium transition cursor-pointer flex items-center gap-1">
+          <span>🔴</span> 紅燈：熬夜＋油鹹甜食水腫
+        </button>
+        <button onclick="applyDemoScenario('M')" class="text-xs px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-500 hover:text-white text-amber-800 font-medium transition cursor-pointer flex items-center gap-1">
+          <span>🟡</span> 黃燈：外食微累勉強可接受
+        </button>
+        <button onclick="applyDemoScenario('B')" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-700 font-medium transition cursor-pointer flex items-center gap-1">
+          <span>🟢</span> 綠燈：早睡清淡＋規律運動
+        </button>
+        <button onclick="resetDemoData()" title="重置為預設範例資料" class="text-xs px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-ink-600 font-medium transition cursor-pointer">
+          重置
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區：左側手機模擬器 + 右側即時資料庫檢視面板 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- 左側：手機 App 外框模擬區 (佔 5 欄) -->
+    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+      <!-- 手機機身 -->
+      <div id="phone-shell" class="w-full max-w-[385px] h-[750px] bg-amber-50/60 rounded-[44px] shadow-phone relative overflow-hidden flex flex-col border-[3px] dynamic-border transition-colors duration-500">
+        
+        <!-- 頂部狀態列 & 動態島 -->
+        <div class="px-6 pt-3 pb-2 bg-white/70 backdrop-blur-sm flex items-center justify-between text-xs font-semibold text-ink-800 shrink-0 z-20">
+          <span>09:41</span>
+          <div class="w-24 h-5 bg-ink-800 rounded-full flex items-center justify-end px-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-soft"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3C7.46 3 3.34 4.78.29 7.67c-.18.18-.29.43-.29.71 0 .28.11.53.29.71l11 11c.19.19.44.3.71.3s.52-.11.71-.3l11-11c.18-.18.29-.43.29-.71 0-.28-.11-.53-.29-.71C20.66 4.78 16.54 3 12 3z"/></svg>
+            <div class="w-5 h-2.5 border border-ink-800 rounded-sm p-0.5 flex items-center">
+              <div class="w-full h-full bg-ink-800 rounded-[1px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- App 頂部標題列 -->
+        <div class="px-5 py-2.5 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <!-- 手機版極簡耐看黑白灰 DailyFit Logo -->
+            <div class="w-9 h-9 rounded-[13px] bg-gradient-to-br from-[#27272A] via-[#18181B] to-[#09090B] flex items-center justify-center shadow-sm shadow-slate-300 shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M47.5 36.5C45.3 44.3 38.2 50 29.8 50C19.6 50 11.5 41.9 11.5 31.8C11.5 21.6 19.6 13.5 29.8 13.5C35.2 13.5 40.1 15.8 43.4 19.5" stroke="#A1A1AA" stroke-width="5.4" stroke-linecap="round"/>
+                <path d="M23.5 32.5L29.5 38.5L48.5 19.5" stroke="#FFFFFF" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="49" cy="29.5" r="2.8" fill="#FFFFFF" fill-opacity="0.95"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-[11px] text-ink-600 font-bold tracking-wider">DailyFit 每日體態管家</p>
+              <h2 id="app-header-title" class="text-lg font-bold text-ink-800 leading-tight">今日狀態打卡</h2>
+            </div>
+          </div>
+          <div id="sync-badge" class="dynamic-soft-badge flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border">
+            <span id="sync-badge-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="sync-badge-text">🟡 勉強可接受</span>
+          </div>
+        </div>
+
+        <!-- 手機內部可捲動視圖區（擴充為 4 頁：打卡頁 ＋ AI 建議頁 ＋ 三餐推薦 ＋ 體重趨勢頁） -->
+        <div id="phone-viewport" class="flex-1 overflow-y-auto no-scrollbar px-5 pb-24 space-y-4">
+          
+          <!-- ==================== 分頁一：目標設定 ＋ 複選狀態打卡 ==================== -->
+          <section id="tab-checkin" class="space-y-3.5 animate-fade-up">
+            <!-- 精簡目標設定卡片（依當日狀態動態切換淺綠／淺黃／淺紅） -->
+            <div class="dynamic-hero-card rounded-3xl p-4 text-white shadow-soft">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/25 font-medium">基本資料與代謝檔案</span>
+                    <span id="hero-status-chip" class="text-[10px] px-2 py-0.5 rounded-full bg-black/20 font-bold">🟡 今日燈號：勉強可接受</span>
+                  </div>
+                  <h3 id="display-goal-title" class="text-base font-bold">維持 52kg・改善熬夜浮腫</h3>
+                  <p id="display-basic-info" class="text-[11px] text-white/95">女性 ｜ 22 歲 ｜ 162 cm ｜ 53.2 kg</p>
+                  <p id="display-bmi-info" class="text-[10px] text-white font-medium">BMI：20.3（健康體位）</p>
+                  <div class="flex flex-wrap gap-1 pt-0.5">
+                    <span id="display-occupation" class="text-[10px] px-2 py-0.5 rounded-md bg-black/15 text-white">學生（課業／彈性）</span>
+                    <span id="display-meal-style" class="text-[10px] px-2 py-0.5 rounded-md bg-black/15 text-white">全外食族（超商／便當／外送）</span>
+                  </div>
+                </div>
+                <button onclick="toggleEditProfile()" class="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-ink-800 shadow-sm transition text-xs font-bold cursor-pointer shrink-0">
+                  修改資料
+                </button>
+              </div>
+              
+              <!-- 展開式基本資料與目標編輯框 -->
+              <div id="profile-edit-card" class="mt-3 pt-3 border-t border-white/20 space-y-2 text-xs hidden">
+                <div class="grid grid-cols-4 gap-1.5">
+                  <select id="input-gender" class="w-full px-2 py-2 rounded-xl bg-white/95 text-ink-800 focus:outline-none">
+                    <option value="女性">女性</option>
+                    <option value="男性">男性</option>
+                    <option value="其他">其他</option>
+                  </select>
+                  <input id="input-age" type="number" min="10" max="100" placeholder="年齡" value="22" class="w-full px-2 py-2 rounded-xl bg-white/95 text-ink-800 focus:outline-none">
+                  <input id="input-height" type="number" step="0.1" min="100" max="230" placeholder="身高" value="162" class="w-full px-2 py-2 rounded-xl bg-white/95 text-ink-800 focus:outline-none">
+                  <select id="input-weight" class="w-full px-1.5 py-2 rounded-xl bg-white/95 text-ink-800 focus:outline-none">
+                    <!-- 由 JS 動態產生 35.0 ~ 130.0 kg（每 0.5 kg 一格）選項 -->
+                  </select>
+                </div>
+                <div class="grid grid-cols-1 gap-1.5">
+                  <select id="input-occupation" class="w-full px-2.5 py-2 rounded-xl bg-white/95 text-ink-800 focus:outline-none">
+                    <option value="學生（課業／彈性）">職業：學生（課業／彈性）</option>
+                    <option value="久坐上班族（時間固定）">職業：久坐上班族（時間固定）</option>
+                    <option value="輪班／排班服務業（作息不固定）">職業：輪班／排班服務業（作息不固定）</option>
+                    <option value="高工時／忙碌族（幾乎沒時間）">職業：高工時／忙碌族（幾乎沒時間）</option>
+                  </select>
+                  <select id="input-meal-style" class="w-full px-2.5 py-2 rounded-xl bg-white/95 text-ink-800 focus:outline-none">
+                    <option value="全外食族（超商／便當／外送）">飲食：全外食族（超商／便當／外送）</option>
+                    <option value="半外食半自煮">飲食：半外食半自煮</option>
+                    <option value="可自己下廚（備餐彈性高）">飲食：可自己下廚（備餐彈性高）</option>
+                  </select>
+                  <select id="input-goal-title" class="w-full px-2.5 py-2 rounded-xl bg-white/95 text-ink-800 focus:outline-none">
+                    <option value="改善熬夜浮腫・上鏡不垮臉">目標：改善熬夜浮腫・上鏡不垮臉</option>
+                    <option value="消小腹／久坐掰掰肉">目標：消小腹／久坐掰掰肉</option>
+                    <option value="健康減脂 2～3kg・不節食">目標：健康減脂 2～3kg・不節食</option>
+                    <option value="吃不胖增肌／養出好氣色">目標：吃不胖增肌／養出好氣色</option>
+                    <option value="外食族控糖減鈉・穩定體態">目標：外食族控糖減鈉・穩定體態</option>
+                    <option value="維持現狀・作息與代謝回正">目標：維持現狀・作息與代謝回正</option>
+                  </select>
+                </div>
+                <button onclick="saveUserProfile()" class="w-full py-2 rounded-xl bg-ink-800 text-white font-semibold cursor-pointer">
+                  儲存基本資料至資料庫
+                </button>
+              </div>
+            </div>
+
+            <!-- 1. 昨晚睡眠（單選） -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-bold text-ink-800">🌙 1. 昨晚睡眠作息</label>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-cream-100 text-ink-600">單選</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2" data-group="sleep">
+                <button type="button" onclick="toggleChip(this, 'sleep', '充足 7hr+', false)" class="chip-btn py-2.5 px-2 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  充足 7hr+
+                </button>
+                <button type="button" onclick="toggleChip(this, 'sleep', '晚睡偏少', false)" class="chip-btn chip-active py-2.5 px-2 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  晚睡偏少
+                </button>
+                <button type="button" onclick="toggleChip(this, 'sleep', '熬夜失眠', false)" class="chip-btn py-2.5 px-2 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  熬夜失眠
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. 今日飲食與運動（支援複選！） -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-bold text-ink-800">🍽️ 2. 飲食與活動狀況</label>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-sage-100 text-sage-700 font-semibold">可複選</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2" data-group="habits">
+                <button type="button" onclick="toggleChip(this, 'habits', '清淡適中', true)" class="chip-btn py-2.5 px-3 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  🥗 清淡適中
+                </button>
+                <button type="button" onclick="toggleChip(this, 'habits', '外食偏油鹹', true)" class="chip-btn chip-active py-2.5 px-3 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  🍱 外食偏油鹹
+                </button>
+                <button type="button" onclick="toggleChip(this, 'habits', '甜食/手搖飲', true)" class="chip-btn chip-active py-2.5 px-3 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  🧋 甜食/手搖飲
+                </button>
+                <button type="button" onclick="toggleChip(this, 'habits', '聚餐份量多', true)" class="chip-btn py-2.5 px-3 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  🍲 聚餐份量多
+                </button>
+                <button type="button" onclick="toggleChip(this, 'habits', '有散步/伸展', true)" class="chip-btn py-2.5 px-3 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  🚶 有散步/伸展
+                </button>
+                <button type="button" onclick="toggleChip(this, 'habits', '有氧/重訓', true)" class="chip-btn py-2.5 px-3 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  🏃 有氧/重訓
+                </button>
+              </div>
+              <input id="input-diet-note" type="text" placeholder="補充備註（選填）" value="午餐吃便當，下午喝半糖珍奶" class="w-full px-3.5 py-2 rounded-2xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:border-sage-500 text-ink-800">
+            </div>
+
+            <!-- 3. 身心與體態感受（支援複選！） -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-bold text-ink-800">💭 3. 身心與體態感受</label>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-sage-100 text-sage-700 font-semibold">可複選</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2" data-group="moods">
+                <button type="button" onclick="toggleChip(this, 'moods', '精神不錯', true)" class="chip-btn py-2.5 px-2.5 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  😊 精神不錯
+                </button>
+                <button type="button" onclick="toggleChip(this, 'moods', '壓力想吃甜', true)" class="chip-btn chip-active py-2.5 px-2.5 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  🤯 壓力想吃甜
+                </button>
+                <button type="button" onclick="toggleChip(this, 'moods', '水腫疲憊', true)" class="chip-btn chip-active py-2.5 px-2.5 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  💧 水腫疲憊
+                </button>
+                <button type="button" onclick="toggleChip(this, 'moods', '腸胃脹氣', true)" class="chip-btn py-2.5 px-2.5 rounded-2xl border border-cream-200 bg-cream-50 text-xs font-medium text-ink-700 transition cursor-pointer">
+                  🌀 腸胃脹氣
+                </button>
+              </div>
+            </div>
+
+            <!-- 送出按鈕（依當日狀態動態變色） -->
+            <button onclick="submitStateCheckin()" class="dynamic-submit-btn w-full py-3.5 rounded-2xl hover:opacity-95 text-white font-bold text-sm shadow-soft transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>✨</span> 儲存複選狀態並看 AI 建議
+            </button>
+          </section>
+
+          <!-- ==================== 分頁二：AI 狀態鏡建議 ==================== -->
+          <section id="tab-ai" class="space-y-3.5 hidden animate-fade-up">
+            <!-- 狀態變化偵測卡 -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold tracking-wider uppercase text-sage-600">AI 狀態鏡綜合判讀</span>
+                <span id="ai-log-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-cream-100 text-ink-600 font-mono">LOG-002</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5" id="ai-trigger-tags">
+                <!-- 由 JS 渲染複選標籤 -->
+              </div>
+              <p id="ai-state-comparison" class="text-xs text-ink-600 leading-relaxed bg-cream-50 p-3 rounded-2xl border border-cream-200/70">
+                <!-- 由 JS 渲染 -->
+              </p>
+            </div>
+
+            <!-- AI 動態微調建議 -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-3">
+              <h4 class="text-xs font-bold text-ink-800 flex items-center gap-1.5">
+                <span>🎯</span> AI 針對個人條件與複選狀態的建議
+              </h4>
+              
+              <div class="p-3 rounded-2xl bg-sage-50 border border-sage-200/60 space-y-1">
+                <p id="ai-diet-heading" class="text-xs font-bold text-sage-700">🥗 專屬飲食建議</p>
+                <p id="ai-advice-diet" class="text-xs text-ink-700 leading-relaxed"></p>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-clay-50 border border-clay-200/60 space-y-1">
+                <p id="ai-exercise-heading" class="text-xs font-bold text-clay-600">🏃 專屬運動建議</p>
+                <p id="ai-advice-exercise" class="text-xs text-ink-700 leading-relaxed"></p>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-cream-50 border border-cream-200 space-y-1">
+                <p class="text-xs font-bold text-ink-800">🌙 作息與代謝修復提醒</p>
+                <p id="ai-advice-sleep" class="text-xs text-ink-700 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- 每週小總結與鼓勵標語卡片 -->
+            <div class="bg-gradient-to-br from-sage-50 to-cream-100 rounded-3xl p-4 shadow-soft border border-sage-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-bold text-sage-700 flex items-center gap-1.5">
+                  <span>📊</span> 每週小總結（近期 vs. 前期）
+                </h4>
+                <span id="weekly-weight-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-white text-sage-700 font-semibold border border-sage-200">
+                  體重變化：0.0 kg
+                </span>
+              </div>
+              <p id="weekly-summary-compare" class="text-xs text-ink-700 leading-relaxed">
+                <!-- 由 JS 渲染 -->
+              </p>
+              <div class="pt-1">
+                <p id="weekly-encouragement-banner" class="text-xs font-bold text-sage-700 bg-white/90 px-3 py-2 rounded-2xl border border-sage-200/80 leading-relaxed">
+                  <!-- 由 JS 渲染鼓勵標語 -->
+                </p>
+              </div>
+            </div>
+
+            <!-- 返回修改狀態按鈕 -->
+            <button onclick="switchTab('checkin')" class="w-full py-3 rounded-2xl bg-cream-100 hover:bg-cream-200 text-ink-800 font-semibold text-xs transition cursor-pointer">
+              ← 返回重新勾選今日狀態
+            </button>
+          </section>
+
+          <!-- ==================== 分頁三：體重圖表趨勢（天 / 星期 / 月份） ==================== -->
+          <section id="tab-trend" class="space-y-3.5 hidden animate-fade-up">
+            <!-- 週期切換器：天 / 星期 / 月份 -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold tracking-wider uppercase text-sage-600">WEIGHT TREND</span>
+                  <h3 class="text-sm font-bold text-ink-800">體重變化趨勢圖</h3>
+                </div>
+                <span id="trend-range-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-sage-100 text-sage-700 font-semibold">
+                  近 7 天
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 bg-cream-100 p-1 rounded-2xl">
+                <button type="button" id="trend-btn-day" onclick="switchTrendPeriod('day')" class="trend-period-btn py-2 rounded-xl text-xs font-bold bg-sage-600 text-white shadow-sm transition cursor-pointer">
+                  天
+                </button>
+                <button type="button" id="trend-btn-week" onclick="switchTrendPeriod('week')" class="trend-period-btn py-2 rounded-xl text-xs font-medium text-ink-600 hover:text-ink-800 transition cursor-pointer">
+                  星期
+                </button>
+                <button type="button" id="trend-btn-month" onclick="switchTrendPeriod('month')" class="trend-period-btn py-2 rounded-xl text-xs font-medium text-ink-600 hover:text-ink-800 transition cursor-pointer">
+                  月份
+                </button>
+              </div>
+
+              <!-- SVG 折線與圓點趨勢圖 -->
+              <div class="bg-cream-50 rounded-2xl p-3 border border-cream-200/80">
+                <div class="flex items-center justify-between text-[11px] text-ink-500 mb-1.5">
+                  <span id="trend-max-label">最高：54.2 kg</span>
+                  <span id="trend-min-label">最低：52.6 kg</span>
+                </div>
+                <svg id="weight-trend-svg" viewBox="0 0 300 135" class="w-full h-36 overflow-visible">
+                  <!-- 由 JS 動態繪製格線、折線、面積與數據點 -->
+                </svg>
+                <div id="trend-x-labels" class="grid gap-1 text-[10px] text-ink-500 text-center mt-1 font-medium">
+                  <!-- 由 JS 渲染 X 軸標籤 -->
+                </div>
+              </div>
+            </div>
+
+            <!-- 趨勢統計摘要卡 -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-ink-800 flex items-center gap-1.5">
+                  <span>📈</span> <span id="trend-summary-title">每日體重變化摘要</span>
+                </h4>
+                <span id="trend-delta-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-bold">
+                  -0.8 kg
+                </span>
+              </div>
+              <p id="trend-summary-desc" class="text-xs text-ink-700 leading-relaxed">
+                <!-- 由 JS 渲染 -->
+              </p>
+              <div id="trend-detail-list" class="space-y-1.5 pt-1 max-h-36 overflow-y-auto no-scrollbar">
+                <!-- 由 JS 渲染各時段體重明細 -->
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== 分頁四：每日三餐飲食推薦及搭配 ==================== -->
+          <section id="tab-meals" class="space-y-3.5 hidden animate-fade-up">
+            <!-- 頂部個人化飲食策略橫幅 -->
+            <div class="dynamic-hero-card rounded-3xl p-4 text-white shadow-soft space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/25 font-medium">AI 三餐搭配引擎</span>
+                  <h3 id="meal-plan-title" class="text-base font-bold mt-1">今日專屬三餐搭配</h3>
+                </div>
+                <button type="button" onclick="rotateMealVariant()" class="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-ink-800 shadow-sm transition text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1">
+                  <span>🔄</span> 換一組搭配
+                </button>
+              </div>
+              <p id="meal-plan-subtitle" class="text-[11px] text-white/95 leading-relaxed">
+                <!-- 由 JS 渲染依據目標、外食/自煮習慣與今日狀態生成的搭配說明 -->
+              </p>
+              <div id="meal-plan-tags" class="flex flex-wrap gap-1.5 pt-0.5">
+                <!-- 由 JS 渲染飲食原則標籤 -->
+              </div>
+            </div>
+
+            <!-- 早餐卡片 -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-xl bg-clay-100 text-clay-600 flex items-center justify-center text-sm">🌅</span>
+                  <div>
+                    <h4 class="text-xs font-bold text-ink-800">早餐・喚醒代謝</h4>
+                    <p id="meal-breakfast-kcal" class="text-[10px] text-ink-400">約 350–400 kcal</p>
+                  </div>
+                </div>
+                <span id="meal-breakfast-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold">高蛋白開機</span>
+              </div>
+              <p id="meal-breakfast-main" class="text-xs font-bold text-ink-800 bg-cream-50 px-3 py-2 rounded-2xl border border-cream-200/70">
+                <!-- 由 JS 渲染 -->
+              </p>
+              <p id="meal-breakfast-tip" class="text-[11px] text-ink-600 leading-relaxed">
+                <!-- 由 JS 渲染 -->
+              </p>
+            </div>
+
+            <!-- 午餐卡片 -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center text-sm">☀️</span>
+                  <div>
+                    <h4 class="text-xs font-bold text-ink-800">午餐・飽足穩血糖</h4>
+                    <p id="meal-lunch-kcal" class="text-[10px] text-ink-400">約 500–580 kcal</p>
+                  </div>
+                </div>
+                <span id="meal-lunch-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold">211 黃金比例</span>
+              </div>
+              <p id="meal-lunch-main" class="text-xs font-bold text-ink-800 bg-cream-50 px-3 py-2 rounded-2xl border border-cream-200/70">
+                <!-- 由 JS 渲染 -->
+              </p>
+              <p id="meal-lunch-tip" class="text-[11px] text-ink-600 leading-relaxed">
+                <!-- 由 JS 渲染 -->
+              </p>
+            </div>
+
+            <!-- 晚餐卡片 -->
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-cream-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-xl bg-ink-800/10 text-ink-800 flex items-center justify-center text-sm">🌙</span>
+                  <div>
+                    <h4 class="text-xs font-bold text-ink-800">晚餐・輕盈無負擔</h4>
+                    <p id="meal-dinner-kcal" class="text-[10px] text-ink-400">約 400–450 kcal</p>
+                  </div>
+                </div>
+                <span id="meal-dinner-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-clay-100 text-clay-600 font-semibold">低鈉減澱粉</span>
+              </div>
+              <p id="meal-dinner-main" class="text-xs font-bold text-ink-800 bg-cream-50 px-3 py-2 rounded-2xl border border-cream-200/70">
+                <!-- 由 JS 渲染 -->
+              </p>
+              <p id="meal-dinner-tip" class="text-[11px] text-ink-600 leading-relaxed">
+                <!-- 由 JS 渲染 -->
+              </p>
+            </div>
+
+            <!-- 嘴饞／飲品搭配小提醒 -->
+            <div class="bg-cream-100/90 rounded-3xl p-3.5 border border-cream-200 space-y-1">
+              <p class="text-xs font-bold text-ink-800 flex items-center gap-1.5">
+                <span>🧋</span> 飲品與下午茶替代搭配
+              </p>
+              <p id="meal-snack-tip" class="text-[11px] text-ink-700 leading-relaxed">
+                <!-- 由 JS 渲染 -->
+              </p>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- 手機底部導覽列（4 個按鈕：目標與打卡、AI 建議、三餐推薦、體重趨勢） -->
+        <nav class="absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-cream-200 px-2 py-2.5 flex items-center justify-around z-20">
+          <button onclick="switchTab('checkin')" id="nav-checkin" class="nav-item flex flex-col items-center gap-1 text-sage-600 font-bold cursor-pointer transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <span class="text-[10px]">目標與打卡</span>
+          </button>
+          <button onclick="switchTab('ai')" id="nav-ai" class="nav-item flex flex-col items-center gap-1 text-ink-400 hover:text-ink-800 font-medium cursor-pointer transition relative">
+            <span id="ai-nav-dot" class="hidden absolute -top-0.5 right-1 w-2 h-2 rounded-full bg-clay-500"></span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            <span class="text-[10px]">AI 建議</span>
+          </button>
+          <button onclick="switchTab('meals')" id="nav-meals" class="nav-item flex flex-col items-center gap-1 text-ink-400 hover:text-ink-800 font-medium cursor-pointer transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10M18 15v6m-3-3h6"/></svg>
+            <span class="text-[10px]">三餐推薦</span>
+          </button>
+          <button onclick="switchTab('trend')" id="nav-trend" class="nav-item flex flex-col items-center gap-1 text-ink-400 hover:text-ink-800 font-medium cursor-pointer transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4"/></svg>
+            <span class="text-[10px]">體重趨勢</span>
+          </button>
+        </nav>
+
+        <!-- 手機底部 Home Indicator -->
+        <div class="h-1.5 w-32 bg-ink-800/20 rounded-full mx-auto mb-1.5 shrink-0"></div>
+      </div>
+    </div>
+
+    <!-- 右側：課堂演示專用「即時資料庫檢視面板」 (佔 7 欄) -->
+    <div class="lg:col-span-7 space-y-5">
+      <!-- 面板標題說明 -->
+      <div class="bg-white rounded-3xl p-5 shadow-soft border border-cream-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-ink-800 text-white text-xs font-mono font-bold">DB INSPECTOR</span>
+            <h2 class="font-bold text-base sm:text-lg text-ink-800">底層資料庫即時檢視（支援複選標籤陣列）</h2>
+          </div>
+          <span class="text-xs text-sage-700 bg-sage-100 px-3 py-1 rounded-full font-medium">3 張關聯資料表</span>
+        </div>
+        <p class="text-xs sm:text-sm text-ink-600 leading-relaxed">
+          左側採用極簡 2 頁式設計，使用者可<strong>同時複選多個狀態標籤</strong>（例如同時勾選「外食偏油鹹」＋「甜食/手搖飲」＋「水腫疲憊」），系統將複選陣列存入資料庫並組合出複合式 AI 建議。
+        </p>
+      </div>
+
+      <!-- 資料表 1：users_profile -->
+      <div class="bg-white rounded-3xl p-5 shadow-soft border border-cream-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sage-500"></span>
+            <h3 class="font-mono font-bold text-sm text-ink-800">1. users_profile <span class="font-sans font-normal text-xs text-ink-400">（使用者基本資料與目標表）</span></h3>
+          </div>
+          <span class="text-[11px] font-mono text-ink-400">PK: user_id</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-cream-200 text-ink-400 font-mono">
+                <th class="py-2 px-2">user_id</th>
+                <th class="py-2 px-2">gender</th>
+                <th class="py-2 px-2">age</th>
+                <th class="py-2 px-2">height</th>
+                <th class="py-2 px-2">weight</th>
+                <th class="py-2 px-2">bmi</th>
+                <th class="py-2 px-2">occupation</th>
+                <th class="py-2 px-2">meal_style</th>
+                <th class="py-2 px-2">target_goal</th>
+              </tr>
+            </thead>
+            <tbody id="db-table-users" class="divide-y divide-cream-100 font-medium text-ink-800">
+              <!-- JS 渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 資料表 2：daily_state_logs -->
+      <div class="bg-white rounded-3xl p-5 shadow-soft border border-cream-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-clay-500"></span>
+            <h3 class="font-mono font-bold text-sm text-ink-800">2. daily_state_logs <span class="font-sans font-normal text-xs text-ink-400">（每日複選狀態紀錄表）</span></h3>
+          </div>
+          <span id="db-logs-count" class="text-[11px] font-mono text-ink-500 bg-cream-100 px-2 py-0.5 rounded-md">共 2 筆</span>
+        </div>
+        <div class="overflow-x-auto max-h-52 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-white">
+              <tr class="border-b border-cream-200 text-ink-400 font-mono">
+                <th class="py-2 px-2">log_id</th>
+                <th class="py-2 px-2">時間</th>
+                <th class="py-2 px-2">睡眠(單選)</th>
+                <th class="py-2 px-2">飲食與活動(複選陣列)</th>
+                <th class="py-2 px-2">身心感受(複選陣列)</th>
+              </tr>
+            </thead>
+            <tbody id="db-table-logs" class="divide-y divide-cream-100 text-ink-800">
+              <!-- JS 渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 資料表 3：ai_advice_logs -->
+      <div class="bg-white rounded-3xl p-5 shadow-soft border border-cream-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-ink-800"></span>
+            <h3 class="font-mono font-bold text-sm text-ink-800">3. ai_advice_logs <span class="font-sans font-normal text-xs text-ink-400">（AI 動態建議紀錄表）</span></h3>
+          </div>
+          <span class="text-[11px] font-mono text-ink-400">FK: log_id</span>
+        </div>
+        <div class="overflow-x-auto max-h-56 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-white">
+              <tr class="border-b border-cream-200 text-ink-400 font-mono">
+                <th class="py-2 px-2">advice_id</th>
+                <th class="py-2 px-2">關聯 log</th>
+                <th class="py-2 px-2">複選觸發條件</th>
+                <th class="py-2 px-2">AI 建議摘要</th>
+              </tr>
+            </thead>
+            <tbody id="db-table-advice" class="divide-y divide-cream-100 text-ink-800">
+              <!-- JS 渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast 提示訊息框 -->
+  <div id="toast-box" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-ink-800 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-xs font-medium">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">資料已寫入資料庫！</span>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. 簡化版資料庫（支援年齡代謝、職業與外食/自煮） ====================
+    const STORAGE_KEY = 'statemirror_simple_multi_v5';
+
+    const DEFAULT_DB = {
+      users_profile: {
+        user_id: 'U001',
+        gender: '女性',
+        age: 22,
+        height: 162,
+        weight: 53.0,
+      prev_weight: 53.8,
+      occupation: '學生（課業／彈性）',
+      meal_style: '全外食族（超商／便當／外送）',
+      target_goal: '改善熬夜浮腫・上鏡不垮臉',
+      updated_at: '11/27 09:00'
+    },
+      weight_history: [
+        { date: '11/21', week: '第 1 週', month: '11 月', weight: 54.0 },
+        { date: '11/22', week: '第 1 週', month: '11 月', weight: 53.8 },
+        { date: '11/23', week: '第 2 週', month: '11 月', weight: 53.6 },
+        { date: '11/24', week: '第 2 週', month: '11 月', weight: 53.5 },
+        { date: '11/25', week: '第 3 週', month: '11 月', weight: 53.3 },
+        { date: '11/26', week: '第 3 週', month: '11 月', weight: 53.1 },
+        { date: '11/27', week: '第 4 週', month: '11 月', weight: 53.0 }
+      ],
+      daily_state_logs: [
+        {
+          log_id: 'LOG-001',
+          created_at: '昨天 22:30',
+          sleep: '充足 7hr+',
+          habits: ['清淡適中', '有散步/伸展'],
+          moods: ['精神不錯'],
+          diet_note: '晚餐挑健康餐盒，睡前拉筋'
+        },
+        {
+          log_id: 'LOG-002',
+          created_at: '今天 14:10',
+          sleep: '晚睡偏少',
+          habits: ['外食偏油鹹', '甜食/手搖飲'],
+          moods: ['壓力想吃甜', '水腫疲憊'],
+          diet_note: '午餐吃便當，下午喝半糖珍奶'
+        }
+      ],
+      ai_advice_logs: []
+    };
+    // ==================== 2. 支援「年齡代謝 × 職業忙碌度 × 外食/自煮 × 複選狀態」的 AI 建議引擎 ====================
+    function evaluateDailyStatusTheme(selection) {
+      const sleep = selection.sleep || '晚睡偏少';
+      const habits = Array.isArray(selection.habits) ? selection.habits : [];
+      const moods = Array.isArray(selection.moods) ? selection.moods : [];
+
+      let score = 0;
+      if (sleep === '充足 7hr+') score += 2;
+      else if (sleep === '晚睡偏少') score -= 1;
+      else if (sleep === '熬夜失眠') score -= 3;
+
+      if (habits.includes('清淡適中')) score += 2;
+      if (habits.includes('有散步/伸展')) score += 1;
+      if (habits.includes('有氧/重訓')) score += 2;
+      if (habits.includes('外食偏油鹹')) score -= 1;
+      if (habits.includes('甜食/手搖飲')) score -= 1;
+      if (habits.includes('聚餐份量多')) score -= 2;
+
+      if (moods.includes('精神不錯')) score += 2;
+      if (moods.includes('壓力想吃甜')) score -= 1;
+      if (moods.includes('水腫疲憊')) score -= 1;
+      if (moods.includes('腸胃脹氣')) score -= 1;
+
+      if (score >= 2) {
+        return {
+          level: 'good',
+          emoji: '🟢',
+          label: '狀態極佳',
+          badgeText: '🟢 狀態極佳',
+          headerText: '🟢 今日狀態：最佳綠燈',
+          heroText: '🟢 綠燈狀態・持續保持',
+          phoneBg: 'bg-emerald-50/75',
+          dotBg: 'bg-emerald-500',
+          vars: {
+            '--bg-main': '#ECFDF5',
+            '--bg-dot': '#A7F3D0',
+            '--card-from': '#34D399',
+            '--card-to': '#059669',
+            '--accent-main': '#10B981',
+            '--accent-dark': '#047857',
+            '--accent-soft': '#D1FAE5',
+            '--accent-soft-text': '#065F46',
+            '--border-soft': '#A7F3D0'
+          }
+        };
+      } else if (score <= -3) {
+        return {
+          level: 'danger',
+          emoji: '🔴',
+          label: '危險需改進',
+          badgeText: '🔴 危險需改進',
+          headerText: '🔴 今日狀態：紅燈需改進',
+          heroText: '🔴 紅燈警示・急需調整',
+          phoneBg: 'bg-rose-50/75',
+          dotBg: 'bg-rose-500',
+          vars: {
+            '--bg-main': '#FFF1F2',
+            '--bg-dot': '#FECDD3',
+            '--card-from': '#FB7185',
+            '--card-to': '#E11D48',
+            '--accent-main': '#F43F5E',
+            '--accent-dark': '#BE123C',
+            '--accent-soft': '#FFE4E6',
+            '--accent-soft-text': '#9F1239',
+            '--border-soft': '#FECDD3'
+          }
+        };
+      } else {
+        return {
+          level: 'warning',
+          emoji: '🟡',
+          label: '勉強可接受',
+          badgeText: '🟡 勉強可接受',
+          headerText: '🟡 今日狀態：黃燈勉強可接受',
+          heroText: '🟡 黃燈提醒・勉強可接受',
+          phoneBg: 'bg-amber-50/75',
+          dotBg: 'bg-amber-500',
+          vars: {
+            '--bg-main': '#FFFBEB',
+            '--bg-dot': '#FDE68A',
+            '--card-from': '#FBBF24',
+            '--card-to': '#D97706',
+            '--accent-main': '#F59E0B',
+            '--accent-dark': '#B45309',
+            '--accent-soft': '#FEF3C7',
+            '--accent-soft-text': '#92400E',
+            '--border-soft': '#FDE68A'
+          }
+        };
+      }
+    }
+
+    function applyDynamicColorTheme(selection) {
+      const theme = evaluateDailyStatusTheme(selection || currentSelection);
+      const root = document.documentElement;
+      Object.entries(theme.vars).forEach(([key, val]) => {
+        root.style.setProperty(key, val);
+      });
+
+      const phoneShell = document.getElementById('phone-shell');
+      if (phoneShell) {
+        phoneShell.classList.remove('bg-emerald-50/75', 'bg-amber-50/75', 'bg-rose-50/75', 'bg-amber-50/60');
+        phoneShell.classList.add(theme.phoneBg);
+      }
+
+      const headerPill = document.getElementById('header-status-pill');
+      if (headerPill) {
+        headerPill.textContent = theme.headerText;
+        headerPill.className = `text-xs px-2.5 py-0.5 rounded-full font-semibold transition-colors ${
+          theme.level === 'good'
+            ? 'bg-emerald-100 text-emerald-800'
+            : theme.level === 'danger'
+              ? 'bg-rose-100 text-rose-800'
+              : 'bg-amber-100 text-amber-800'
+        }`;
+      }
+
+      const syncDot = document.getElementById('sync-badge-dot');
+      const syncText = document.getElementById('sync-badge-text');
+      if (syncDot && syncText) {
+        syncDot.className = `w-2 h-2 rounded-full ${theme.dotBg}`;
+        syncText.textContent = theme.badgeText;
+      }
+
+      const heroChip = document.getElementById('hero-status-chip');
+      if (heroChip) {
+        heroChip.textContent = theme.heroText;
+      }
+      return theme;
+    }
+
+    function calculateBMIInfo(heightCm, weightKg) {
+      const h = parseFloat(heightCm);
+      const w = parseFloat(weightKg);
+      if (!h || !w || h <= 0) {
+        return { bmi: '—', status: '資料不足' };
+      }
+      const bmiVal = w / Math.pow(h / 100, 2);
+      const bmi = bmiVal.toFixed(1);
+      let status = '健康體位';
+      if (bmiVal < 18.5) {
+        status = '體重過輕';
+      } else if (bmiVal >= 24 && bmiVal < 27) {
+        status = '過重';
+      } else if (bmiVal >= 27) {
+        status = '肥胖';
+      }
+      return { bmi, status };
+    }
+
+    function generateDynamicAIAdvice(profile, stateLog) {
+      const { sleep, habits, moods, diet_note } = stateLog;
+      const { gender, age, height, weight, occupation, meal_style, target_goal } = profile;
+      const bmiInfo = calculateBMIInfo(height, weight);
+
+      const allTags = [sleep, ...habits, ...moods];
+      const triggerReason = allTags.join(' ＋ ');
+
+      const isLackSleep = (sleep === '晚睡偏少' || sleep === '熬夜失眠');
+      const hasSweet = habits.includes('甜食/手搖飲');
+      const hasSalty = habits.includes('外食偏油鹹');
+      const hasHeavyMeal = habits.includes('聚餐份量多');
+      const hasExercise = habits.includes('有散步/伸展') || habits.includes('有氧/重訓');
+      const isSwollen = moods.includes('水腫疲憊');
+      const isStressed = moods.includes('壓力想吃甜');
+      const isBloated = moods.includes('腸胃脹氣');
+
+      // 年齡代謝判讀
+      let ageMetabolismNote = '';
+      if (age < 25) {
+        ageMetabolismNote = `${age} 歲基礎代謝與恢復力較佳，但熬夜與高糖外食仍會造成短期水腫與體態波動`;
+      } else if (age <= 35) {
+        ageMetabolismNote = `${age} 歲基礎代謝開始進入平穩期，若加上久坐或作息不規律，多餘澱粉與鈉含量更容易囤積`;
+      } else {
+        ageMetabolismNote = `${age} 歲基礎代謝率逐年放緩，體態管理需更重視優質蛋白質比例、低鈉飲食與規律肌肉刺激`;
+      }
+
+      const comparison = `【個人檔案】${gender}｜${age} 歲（${height}cm / ${weight}kg，BMI ${bmiInfo.bmi}・${bmiInfo.status}）｜目標「${target_goal}」｜${occupation}｜${meal_style}。判讀：${ageMetabolismNote}；結合今日狀態【${triggerReason}】${diet_note ? `（備註：${diet_note}）` : ''}，已為你量身調整飲食與運動方案。`;
+
+      // 1. 專屬飲食建議（依「全外食 / 半自煮 / 可自己下廚」＋「年齡代謝」＋「今日狀態」）
+      let dietHeading = '🥗 專屬飲食建議';
+      let dietTips = [];
+
+      if (meal_style.includes('全外食族')) {
+        dietHeading = '🍱 專屬飲食建議（全外食族攻略）';
+        if (hasSalty || isSwollen) {
+          dietTips.push('你是外食族且今天偏油鹹／水腫，下一餐建議改選「超商無糖豆漿＋茶葉蛋＋生菜沙拉」或自助餐「過水燙青菜＋滷雞腿去皮」，飯量減半來快速排鈉。');
+        } else if (hasHeavyMeal || isBloated) {
+          dietTips.push('外食聚餐後容易脹氣，下一餐建議點清湯類（如虱目魚湯、關東煮白蘿蔔與豆腐）取代炸物與濃稠醬汁。');
+        } else {
+          dietTips.push('外食點餐請掌握「先吃菜與蛋白質、最後吃澱粉」順序，飲料固定無糖茶或黑咖啡即可穩定維持體態。');
+        }
+      } else if (meal_style.includes('可自己下廚')) {
+        dietHeading = '🍳 專屬飲食建議（自煮備餐攻略）';
+        if (hasSalty || isSwollen) {
+          dietTips.push('因為你可以自己下廚，今晚建議用「清蒸／水煮」取代煎炒，準備櫛瓜、花椰菜、豆腐與雞胸肉，少放鹽與醬油，並多喝 500cc 溫水幫助消水腫。');
+        } else if (hasHeavyMeal || isBloated) {
+          dietTips.push('自己下廚很好控制份量！今晚可煮一碗「蔬菜蛋花豆腐湯」或減半糙米飯量，讓腸胃好好消化休息。');
+        } else {
+          dietTips.push('善用自煮優勢！建議一次備好 2 天份的原型蛋白質（雞胸、鮭魚或毛豆）搭配高纖深綠色蔬菜，減少油鹽負擔。');
+        }
+      } else {
+        dietHeading = '🥗 專屬飲食建議（半外食半自煮）';
+        dietTips.push('建議「外食那餐挑原型食物（如健康餐盒、Subway）、回家那餐自己煮清淡蔬菜蛋白質」，平衡外食的油脂與鈉含量。');
+      }
+
+      if (hasSweet || isStressed) {
+        dietTips.push('因勾選了「甜食／壓力想吃甜」，今晚請完全避開精緻糖分；若嘴饞可改吃無糖希臘優格或 5 顆無調味堅果。');
+      }
+      if (age >= 30) {
+        dietTips.push(`考量 ${age} 歲代謝節奏，每餐請優先吃足掌心大小的蛋白質以維持肌肉量。`);
+      }
+
+      // 2. 專屬運動建議（依「職業忙碌度」＋「睡眠與體態狀態」）
+      let exerciseHeading = '🏃 專屬運動建議';
+      let exerciseAdvice = '';
+      const isBusyJob = occupation.includes('高工時') || occupation.includes('輪班');
+      const isSedentaryJob = occupation.includes('久坐上班族');
+
+      if (isBusyJob) {
+        exerciseHeading = '⏱️ 專屬運動建議（忙碌／排班族碎片化方案）';
+        if (isLackSleep || isSwollen) {
+          exerciseAdvice = '考量你工作忙碌且昨晚沒睡好／水腫，不用逼自己去健身房！利用「睡前在床上抬腿 10 分鐘＋肩頸伸展 5 分鐘」促進下肢循環消水腫即可。';
+        } else {
+          exerciseAdvice = '時間有限最適合「碎片化微運動」：通勤提早一站下車快走 10 分鐘，或睡前做 3 組「原地深蹲 15 下＋棒式 30 秒」，5 分鐘就能刺激大肌群代謝。';
+        }
+      } else if (isSedentaryJob) {
+        exerciseHeading = '🪑 專屬運動建議（久坐上班族對策）';
+        if (isLackSleep || isSwollen) {
+          exerciseAdvice = '久坐加上晚睡容易下半身循環差，今晚建議「晚餐後快走 20 分鐘」，回家後用滾筒或雙手按摩小腿肌 5 分鐘改善水腫。';
+        } else {
+          exerciseAdvice = '白天久坐代謝較低，下班後可安排「30 分鐘快走／慢跑」或居家有氧影片，每坐 1 小時記得起身裝水伸展 2 分鐘。';
+        }
+      } else {
+        exerciseHeading = '🎓 專屬運動建議（時間彈性族方案）';
+        if (isLackSleep || isSwollen) {
+          exerciseAdvice = '今天睡眠偏少且疲憊，建議把高強度訓練改成「30 分鐘輕度瑜珈或校園／公園慢走」，流微汗幫助代謝又不加重身體負擔。';
+        } else if (hasExercise) {
+          exerciseAdvice = '今天已經有運動紀錄非常棒！運動後記得補充無糖豆漿或水煮蛋幫助肌肉修復，維持良好線條。';
+        } else {
+          exerciseAdvice = '你的時間相對彈性，趁今天精神不錯，建議安排「35～45 分鐘有氧（慢跑、跳繩或羽球）＋核心訓練」，趁年輕衝高代謝效率！';
+        }
+      }
+
+      // 3. 作息與代謝修復建議
+      let sleepAdvice = '';
+      if (isLackSleep) {
+        sleepAdvice = `針對「${target_goal}」，睡眠不足會直接壓低 ${age} 歲的基礎代謝並讓皮質醇升高（容易想吃甜食）。今晚目標比昨天提早 30 分鐘上床，睡前 40 分鐘遠離螢幕。`;
+      } else {
+        sleepAdvice = `針對「${target_goal}」，睡眠充足能穩定瘦體素與生長激素分泌，是維持體態最省力的方式，請繼續保持！`;
+      }
+
+      const dietAdvice = dietTips.join(' ');
+      const summary = `${dietAdvice.slice(0, 22)}...`;
+
+      return {
+        trigger_reason: triggerReason,
+        comparison,
+        diet_heading: dietHeading,
+        diet_advice: dietAdvice,
+        exercise_heading: exerciseHeading,
+        exercise_advice: exerciseAdvice,
+        sleep_advice: sleepAdvice,
+        summary
+      };
+    }
+
+    function generateWeeklySummary(profile, logs) {
+      const currentWeight = Number(profile.weight) || 0;
+      const prevWeight = (typeof profile.prev_weight === 'number' && !Number.isNaN(profile.prev_weight))
+        ? profile.prev_weight
+        : currentWeight;
+      const weightDiff = Number((currentWeight - prevWeight).toFixed(1));
+
+      let weightBadgeText = '體重持平（0.0 kg）';
+      let weightCompareText = `目前體重 ${currentWeight.toFixed(1)} kg，與前期 ${prevWeight.toFixed(1)} kg 維持一致`;
+
+      if (weightDiff < 0) {
+        const lostKg = Math.abs(weightDiff).toFixed(1);
+        weightBadgeText = `減輕 ${lostKg} kg`;
+        weightCompareText = `體重比前期減輕了 ${lostKg} kg（${prevWeight.toFixed(1)} kg → ${currentWeight.toFixed(1)} kg）`;
+      } else if (weightDiff > 0) {
+        const gainKg = weightDiff.toFixed(1);
+        weightBadgeText = `增加 ${gainKg} kg`;
+        weightCompareText = `體重比前期增加 ${gainKg} kg（${prevWeight.toFixed(1)} kg → ${currentWeight.toFixed(1)} kg）`;
+      }
+
+      const recentLogs = Array.isArray(logs) ? logs.slice(-3) : [];
+      const earlierLogs = Array.isArray(logs) && logs.length > 3 ? logs.slice(0, -3) : [];
+
+      const countHealthyHabits = (list) => {
+        if (!list || list.length === 0) return 0;
+        let score = 0;
+        list.forEach(item => {
+          const habits = item.habits || [];
+          const moods = item.moods || [];
+          if (habits.includes('清淡適中')) score += 2;
+          if (habits.includes('有散步/伸展') || habits.includes('有氧/重訓')) score += 2;
+          if (habits.includes('外食偏油鹹')) score -= 1;
+          if (habits.includes('甜食/手搖飲')) score -= 1;
+          if (habits.includes('聚餐份量多')) score -= 1;
+          if (moods.includes('精神不錯')) score += 1;
+          if (moods.includes('水腫疲憊') || moods.includes('壓力想吃甜')) score -= 1;
+        });
+        return score;
+      };
+
+      const recentScore = countHealthyHabits(recentLogs);
+      const earlierScore = earlierLogs.length > 0 ? countHealthyHabits(earlierLogs) : 0;
+
+      let habitCompareText = '';
+      if (earlierLogs.length > 0) {
+        if (recentScore > earlierScore) {
+          habitCompareText = '近期飲食與活動表現比前期更清爽、規律，狀態正在往好方向走';
+        } else if (recentScore < earlierScore) {
+          habitCompareText = '近期外食或疲憊頻率比前期略高，建議把重點放回清淡飲食與作息調整';
+        } else {
+          habitCompareText = '近期飲食與活動節奏與前期相近，持續穩定紀錄就是進步';
+        }
+      } else {
+        habitCompareText = recentScore >= 0
+          ? '近期飲食與活動節奏還算穩健，正在累積屬於你的每週體態軌跡'
+          : '近期外食或疲憊感較明顯，剛好趁這週慢慢把飲食與作息調回來';
+      }
+
+      let encouragement = '';
+      if (weightDiff < 0 && recentScore >= earlierScore) {
+        encouragement = '🌟 獎勵標語：太棒了！體重與狀態雙雙往目標靠近，你的每一次堅持都算數，給自己一個大大的讚！';
+      } else if (recentScore > earlierScore) {
+        encouragement = '🌱 鼓勵標語：比上週更懂得照顧自己了！就算步調慢一點，只要願意調整就是最棒的進步！';
+      } else if (weightDiff <= 0) {
+        encouragement = '💪 鼓勵標語：穩定就是力量！不急不躁、接納當下狀態，明天依然可以重新出發！';
+      } else {
+        encouragement = '🤍 鼓勵標語：短暫起伏很正常，身體只是在提醒我們休息一下，這週一起溫柔找回節奏吧！';
+      }
+
+      return {
+        weightBadgeText,
+        compareText: `這週小總結：${weightCompareText}；${habitCompareText}。`,
+        encouragement
+      };
+    }
+
+    // ==================== 3. 畫面互動與控制邏輯 ====================
+    let currentTrendPeriod = 'day';
+    let mealVariantIndex = 0;
+
+    // 建立完整 30 組三餐搭配庫（自動適應全外食／半自煮／自煮與當日狀態）
+    function buildThirtyMealPlans(profile, latestLog, isSelfCook, isSemiCook, isBulking, isSwollenOrSalty) {
+      const modePrefix = isSelfCook ? '自煮' : (isSemiCook ? '混搭' : '外食');
+      const dBadgeDefault = isSwollenOrSalty ? '低鈉排鈉餐' : '輕盈無負擔';
+      const dTipDefault = isSwollenOrSalty
+        ? '搭配方式：今天勾選了外食偏油鹹／水腫，晚餐選擇清爽少鈉搭配並多喝溫水，隔天線條更輕盈。'
+        : '搭配方式：晚餐控制在適度熱量與足量蛋白質，避開宵夜重口，讓夜間代謝順暢運作。';
+
+      const baseThirtyPlans = [
+        {
+          bKcal: isBulking ? '約 420 kcal' : '約 350 kcal',
+          bBadge: '高蛋白開機',
+          bMain: isSelfCook
+            ? '水煮蛋 2 顆 ＋ 無糖豆漿 300ml ＋ 蒸地瓜半條（約 100g）'
+            : '超商無糖豆漿 1 瓶 ＋ 茶葉蛋 2 顆 ＋ 烤地瓜（小條）',
+          bTip: '搭配方式：先喝溫熱飲品與蛋類穩住血糖，再吃原型澱粉，早上精神不容易恍神。',
+          lKcal: isBulking ? '約 620 kcal' : '約 540 kcal',
+          lBadge: '211 黃金比例',
+          lMain: isSelfCook
+            ? '香煎雞胸肉 150g ＋ 蒜炒花椰菜與櫛瓜 ＋ 糙米飯半碗'
+            : '健康餐盒（烤/水煮雞腿排 ＋ 三樣青菜 ＋ 紫米飯吃 2/3 碗）',
+          lTip: '搭配方式：先吃蔬菜與肉類再吃主食，餐後不容易昏沉想睡。',
+          dKcal: isBulking ? '約 470 kcal' : '約 390 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '清蒸鯛魚片 ＋ 菇類娃娃菜清湯 ＋ 涼拌毛豆'
+            : '嫩雞胸肉 ＋ 關東煮白蘿蔔與蔬菜 ＋ 無糖綠茶',
+          dTip: dTipDefault
+        },
+        {
+          bKcal: '約 360 kcal',
+          bBadge: '優格益生菌',
+          bMain: '無糖希臘優格 150g ＋ 奇亞籽 ＋ 藍莓或香蕉半根 ＋ 水煮蛋 1 顆',
+          bTip: '搭配方式：優格搭配原型水果與蛋，清爽無負擔又能幫助早晨腸胃順暢。',
+          lKcal: '約 530 kcal',
+          lBadge: '好油抗發炎',
+          lMain: isSelfCook
+            ? '乾煎鮭魚排 ＋ 清炒菠菜鴻喜菇 ＋ 五穀飯半碗'
+            : '日式鹽烤鯖魚定食（白飯減半 ＋ 味噌湯配料吃完、湯留一半）',
+          lTip: '搭配方式：鮭魚與鯖魚富含 Omega-3，搭配深色蔬菜讓營養更完整。',
+          dKcal: '約 385 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '番茄豆腐蛋花湯 ＋ 燙青江菜'
+            : '關東煮板豆腐＋高麗菜捲＋白蘿蔔 ＋ 無糖紅茶',
+          dTip: dTipDefault
+        },
+        {
+          bKcal: '約 365 kcal',
+          bBadge: '全麥輕食',
+          bMain: '全麥吐司 1 片 ＋ 煎蛋 1 顆 ＋ 小番茄數顆 ＋ 無糖拿鐵',
+          bTip: '搭配方式：避開高糖抹醬，用全麥麵包與蛋提供穩定能量。',
+          lKcal: '約 520 kcal',
+          lBadge: '清爽少醬',
+          lMain: isSelfCook
+            ? '義式香草雞肉沙拉盤 ＋ 烤南瓜塊 2 小塊'
+            : 'Subway 6 吋嫩切雞肉潛艇堡（全麥麵包、多生菜、少醬）',
+          lTip: '搭配方式：醬料減量或選清爽油醋，吃得飽足又不怕多餘油脂。',
+          dKcal: '約 400 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '蛤蜊絲瓜薑絲湯 ＋ 嫩煎板豆腐'
+            : '小吃店嘴邊肉湯（去油）＋ 燙青菜（不淋肉燥）',
+          dTip: dTipDefault
+        },
+        {
+          bKcal: '約 355 kcal',
+          bBadge: '傳統清爽點',
+          bMain: isSelfCook
+            ? '蔥花蛋捲 2 顆 ＋ 無糖杏仁茶或豆漿'
+            : '鮪魚蛋餅（不加醬油膏）＋ 無糖豆漿',
+          bTip: '搭配方式：早餐店點蛋餅配無糖豆漿，避開含糖奶茶與炸物拼盤。',
+          lKcal: '約 550 kcal',
+          lBadge: '均衡主食',
+          lMain: isSelfCook
+            ? '韓式低卡蔬菜拌飯（豆芽、菠菜、嫩牛肉片 ＋ 半碗飯）'
+            : '夏威夷 Poke 碗（一半生菜＋一半糙米 ＋ 鮭魚/雞胸＋毛豆）',
+          lTip: '搭配方式：蔬菜與蛋白質比例高，辣醬或醬汁適量提味即可。',
+          dKcal: '約 390 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '電鍋清蒸蒜蓉蝦仁 ＋ 燙大陸妹'
+            : '加熱滷味自選：高麗菜＋金針菇＋板豆腐＋腱子肉（少醬不加麵）',
+          dTip: dTipDefault
+        },
+        {
+          bKcal: '約 345 kcal',
+          bBadge: '暖胃燕麥風',
+          bMain: isSelfCook
+            ? '無糖豆漿煮鹹燕麥粥 ＋ 水煮鮪魚半罐 ＋ 蔥花'
+            : '超商鮭魚御飯糰 1 個 ＋ 無糖濃豆漿 1 瓶 ＋ 溏心蛋 1 顆',
+          bTip: '搭配方式：澱粉搭配蛋白質一起吃，血糖波動小、飽足感更久。',
+          lKcal: '約 540 kcal',
+          lBadge: '原型肉類',
+          lMain: isSelfCook
+            ? '清炒蒜香雞丁 ＋ 炒高麗菜 ＋ 藜麥飯半碗'
+            : '海南雞飯（雞肉去皮、白飯減半 ＋ 單點一份燙青菜）',
+          lTip: '搭配方式：雞肉去皮並控制飯量，清爽又有飽足感。',
+          dKcal: '約 380 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '味噌鮭魚豆腐湯 ＋ 涼拌海帶芽小黃瓜'
+            : '超商凱撒雞肉沙拉（醬少）＋ 義式烤雞腿排',
+          dTip: dTipDefault
+        },
+        {
+          bKcal: '約 370 kcal',
+          bBadge: '酪梨好油脂',
+          bMain: '全麥吐司 1 片 ＋ 酪梨 1/4 顆 ＋ 水波蛋 1 顆 ＋ 無糖美式/拿鐵',
+          bTip: '搭配方式：酪梨與蛋提供優質油脂與蛋白質，清爽又有飽足感。',
+          lKcal: '約 535 kcal',
+          lBadge: '鍋物減脂吃',
+          lMain: isSelfCook
+            ? '昆布番茄蔬菜雞肉鍋 ＋ 玉米筍與菇類'
+            : '平價小火鍋（昆布原味湯底、菜盤全下、雞肉或鯛魚、冬粉少許）',
+          lTip: '搭配方式：少吃加工火鍋料，醬料以蔥蒜與少許醬油為主。',
+          dKcal: '約 395 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '氣炸櫛瓜、甜椒、杏鮑菇 ＋ 荷包蛋 2 顆'
+            : '自助餐三格青菜 ＋ 蒸蛋 1 份 ＋ 白切雞肉（不拿白飯）',
+          dTip: dTipDefault
+        },
+        {
+          bKcal: '約 350 kcal',
+          bBadge: '黑豆漿消腫',
+          bMain: isSelfCook
+            ? '無糖黑豆漿 ＋ 水煮蛋 2 顆 ＋ 蒸芋頭 2 小塊'
+            : '超商黑豆漿 1 瓶 ＋ 烤雞三明治（去美乃滋）',
+          bTip: '搭配方式：黑豆漿與原型根莖類搭配，早晨清爽不厚重。',
+          lKcal: '約 525 kcal',
+          lBadge: '清爽湯麵',
+          lMain: isSelfCook
+            ? '番茄金針菇雞絲湯麵（麵減半、多放青菜）'
+            : '越式生春捲 2 捲 ＋ 雞絲河粉（多菜、少喝湯）',
+          lTip: '搭配方式：多吃蔬菜與配料，湯頭適量即可避免鈉含量過高。',
+          dKcal: '約 385 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '清炒空心菜 ＋ 煎蛋 2 顆 ＋ 紫菜蛋花清湯'
+            : '超商茶碗蒸 2 碗 ＋ 涼拌毛豆 ＋ 無糖綠茶',
+          dTip: dTipDefault
+        },
+        {
+          bKcal: '約 360 kcal',
+          bBadge: '高纖豆乳組',
+          bMain: isSelfCook
+            ? '無糖高纖豆漿 ＋ 炒蛋 ＋ 半根香蕉'
+            : '超商無糖高纖豆漿 ＋ 茶葉蛋 2 顆 ＋ 蘋果半顆',
+          bTip: '搭配方式：高纖豆漿搭配水果與蛋，提供自然甜味與飽足感。',
+          lKcal: '約 545 kcal',
+          lBadge: '豆腐鍋減醣',
+          lMain: isSelfCook
+            ? '韓式嫩豆腐蔬菜鍋（少辣、白飯半碗）'
+            : '韓式嫩豆腐鍋（海鮮或牛肉、不加起司與泡麵、飯半碗）',
+          lTip: '搭配方式：以豆腐與蔬菜為主食重心，飯量適度即可。',
+          dKcal: '約 390 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '水煮花椰菜與鮮蝦 ＋ 蘿蔔排骨清湯（去浮油）'
+            : '超商毛豆 1 包 ＋ 嫩雞胸肉 ＋ 無糖烏龍茶',
+          dTip: dTipDefault
+        },
+        {
+          bKcal: '約 355 kcal',
+          bBadge: '蛋香輕食',
+          bMain: isSelfCook
+            ? '菠菜烘蛋 2 顆 ＋ 全麥吐司 1 片'
+            : '摩斯蕃茄吉士蛋堡或烤雞堡（去醬）＋ 無糖冰紅茶',
+          bTip: '搭配方式：選擇現做蛋堡或全麥輕食，飲料搭無糖更清爽。',
+          lKcal: '約 530 kcal',
+          lBadge: '地中海清炒',
+          lMain: isSelfCook
+            ? '清炒蒜香蛤蜊時蔬麵（麵量減半、加甜椒與花椰菜）'
+            : '迴轉壽司：鮭魚/鮪魚握壽司 4 貫 ＋ 茶碗蒸 ＋ 味噌湯',
+          lTip: '搭配方式：避開高熱量炸物與濃醬，以海鮮與蔬菜為主。',
+          dKcal: '約 380 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '涼拌小黃瓜木耳 ＋ 蒸蛋 2 顆 ＋ 菜湯'
+            : '超商生菜沙拉 ＋ 溏心蛋 2 顆 ＋ 無糖麥茶',
+          dTip: dTipDefault
+        },
+        {
+          bKcal: '約 365 kcal',
+          bBadge: '燕麥奶活力',
+          bMain: isSelfCook
+            ? '無糖燕麥奶 ＋ 煎蛋 2 顆 ＋ 奇異果 1 顆'
+            : '無糖燕麥奶 ＋ 茶葉蛋 2 顆 ＋ 奇異果 1 顆',
+          bTip: '搭配方式：奇異果與蛋類搭配，清爽開胃又補充維生素 C。',
+          lKcal: '約 550 kcal',
+          lBadge: '泰式清爽風',
+          lMain: isSelfCook
+            ? '檸檬香茅打拋雞胸肉（少油少糖）＋ 高麗菜 ＋ 糙米飯半碗'
+            : '泰式烤雞腿排飯（去皮、飯減半 ＋ 青木瓜絲或涼拌菜少醬）',
+          lTip: '搭配方式：善用檸檬與香草提味，減少多餘糖分與重油醬汁。',
+          dKcal: '約 395 kcal',
+          dBadge: dBadgeDefault,
+          dMain: isSelfCook
+            ? '冬瓜蛤蜊薑絲湯 ＋ 氣炸杏鮑菇'
+            : '小吃店燙青菜 2 份 ＋ 滷蛋 1 顆 ＋ 瘦肉湯',
+          dTip: dTipDefault
+        }
+      ];
+
+      // 將 10 組核心變化延伸為完整 30 組（每 10 組切換不同烹調／配菜重點，完全不顯示組數）
+      const thirtyPlans = [];
+      const cycleNotes = [
+        '重點：原型食材優先，節奏輕鬆好執行。',
+        '重點：增加蔬果纖維與水分，讓身體更輕盈。',
+        '重點：控制醬料與澱粉份量，維持穩定體態。'
+      ];
+
+      for (let i = 0; i < 30; i++) {
+        const core = baseThirtyPlans[i % baseThirtyPlans.length];
+        const round = Math.floor(i / baseThirtyPlans.length);
+        const extraSuffix = round === 0 ? '' : (round === 1 ? '（清爽加菜版）' : '（輕盈減醣版）');
+        thirtyPlans.push({
+          bKcal: core.bKcal,
+          bBadge: core.bBadge,
+          bMain: `${core.bMain}${round === 1 ? '（可加無糖茶）' : ''}`,
+          bTip: `${core.bTip} ${cycleNotes[round]}`,
+          lKcal: core.lKcal,
+          lBadge: `${core.lBadge}${extraSuffix}`,
+          lMain: core.lMain,
+          lTip: `${core.lTip} ${cycleNotes[round]}`,
+          dKcal: core.dKcal,
+          dBadge: core.dBadge,
+          dMain: core.dMain,
+          dTip: `${core.dTip} ${cycleNotes[round]}`
+        });
+      }
+      return thirtyPlans;
+    }
+
+    function rotateMealVariant() {
+      mealVariantIndex = (mealVariantIndex + 1) % 30;
+      renderDailyMealPlan();
+      showToast('🍽️', '已為你換了一組三餐搭配！');
+    }
+
+    function renderDailyMealPlan() {
+      const profile = db.users_profile;
+      const latestLog = db.daily_state_logs[db.daily_state_logs.length - 1] || {
+        sleep: '晚睡偏少',
+        habits: ['外食偏油鹹'],
+        moods: ['水腫疲憊']
+      };
+      const mealStyle = profile.meal_style || '全外食族（超商／便當／外送）';
+      const goal = profile.target_goal || '改善熬夜浮腫・上鏡不垮臉';
+      const isSwollenOrSalty = latestLog.habits.includes('外食偏油鹹') || latestLog.moods.includes('水腫疲憊');
+      const isSweetCraving = latestLog.habits.includes('甜食/手搖飲') || latestLog.moods.includes('壓力想吃甜');
+      const isBulking = goal.includes('增肌');
+
+      const isSelfCook = mealStyle.includes('可自己下廚');
+      const isSemiCook = mealStyle.includes('半外食半自煮');
+
+      let modeLabel = '全外食便利搭配';
+      if (isSelfCook) modeLabel = '自煮備餐清爽搭配';
+      else if (isSemiCook) modeLabel = '外食＋自煮平衡搭配';
+
+      const titleEl = document.getElementById('meal-plan-title');
+      const subtitleEl = document.getElementById('meal-plan-subtitle');
+      const tagsEl = document.getElementById('meal-plan-tags');
+      if (!titleEl) return;
+
+      const mealPool = buildThirtyMealPlans(profile, latestLog, isSelfCook, isSemiCook, isBulking, isSwollenOrSalty);
+      const activeIdx = ((mealVariantIndex % mealPool.length) + mealPool.length) % mealPool.length;
+      const plan = mealPool[activeIdx];
+
+      titleEl.textContent = `今日專屬三餐（${modeLabel}）`;
+      subtitleEl.textContent = `依據目標「${goal}」、${profile.age} 歲代謝節奏與今日狀態（${latestLog.sleep}／${latestLog.moods.join('、')}）動態配餐。`;
+
+      const principleTags = [
+        isSwollenOrSalty ? '🧂 排鈉消水腫優先' : '🥗 均衡原型食物',
+        isBulking ? '💪 足量優質蛋白' : '🍚 晚餐澱粉減半',
+        isSweetCraving ? '🚫 戒精緻糖替代' : '💧 飲水 2000ml'
+      ];
+      tagsEl.innerHTML = principleTags
+        .map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/20 text-white font-medium">${t}</span>`)
+        .join('');
+
+      document.getElementById('meal-breakfast-kcal').textContent = plan.bKcal;
+      document.getElementById('meal-breakfast-badge').textContent = plan.bBadge;
+      document.getElementById('meal-breakfast-main').textContent = plan.bMain;
+      document.getElementById('meal-breakfast-tip').textContent = plan.bTip;
+
+      document.getElementById('meal-lunch-kcal').textContent = plan.lKcal;
+      document.getElementById('meal-lunch-badge').textContent = plan.lBadge;
+      document.getElementById('meal-lunch-main').textContent = plan.lMain;
+      document.getElementById('meal-lunch-tip').textContent = plan.lTip;
+
+      document.getElementById('meal-dinner-kcal').textContent = plan.dKcal;
+      document.getElementById('meal-dinner-badge').textContent = plan.dBadge;
+      document.getElementById('meal-dinner-main').textContent = plan.dMain;
+      document.getElementById('meal-dinner-tip').textContent = plan.dTip;
+
+      const snackEl = document.getElementById('meal-snack-tip');
+      if (snackEl) {
+        const snackPool = [
+          '飲料固定選擇「無糖茶、氣泡水或黑咖啡」，下午若肚子餓可補充「無糖豆漿、茶葉蛋或 1 小把無調味堅果」。',
+          '下午茶想喝手搖飲時，可改點「無糖四季春＋寒天晶球」或「無糖紅茶拿鐵」，有咀嚼感又大幅減少糖分負擔！',
+          '上班上課嘴饞想咬東西時，超商的「無調味毛豆莢、海苔脆片或 85% 黑巧克力 2 片」都是低熱量好夥伴。'
+        ];
+        snackEl.textContent = isSweetCraving
+          ? '你今天勾選了「甜食／壓力想吃甜」，下午若嘴饞建議改喝「無糖桂花烏龍＋愛玉」或「無糖拿鐵＋ 85% 黑巧克力 2 片」，有儀式感又不破功！'
+          : snackPool[activeIdx % snackPool.length];
+      }
+    }
+
+    function switchTrendPeriod(period) {
+      currentTrendPeriod = period;
+      const periods = ['day', 'week', 'month'];
+      periods.forEach(p => {
+        const btn = document.getElementById(`trend-btn-${p}`);
+        if (!btn) return;
+        if (p === period) {
+          btn.classList.remove('text-ink-600', 'hover:text-ink-800', 'font-medium');
+          btn.classList.add('bg-sage-600', 'text-white', 'font-bold', 'shadow-sm');
+        } else {
+          btn.classList.remove('bg-sage-600', 'text-white', 'font-bold', 'shadow-sm');
+          btn.classList.add('text-ink-600', 'hover:text-ink-800', 'font-medium');
+        }
+      });
+      renderWeightTrendChart();
+    }
+
+    function buildTrendSeries(period) {
+      const history = Array.isArray(db.weight_history) && db.weight_history.length > 0
+        ? db.weight_history
+        : [{ date: '今天', week: '本週', month: '本月', weight: Number(db.users_profile.weight) || 53.0 }];
+
+      if (period === 'day') {
+        const recentDays = history.slice(-7);
+        return {
+          badge: '按天計算（近 7 天）',
+          title: '每日體重變化摘要',
+          points: recentDays.map(item => ({
+            label: item.date,
+            sub: `所屬 ${item.week}`,
+            weight: Number(item.weight)
+          }))
+        };
+      }
+
+      if (period === 'week') {
+        const weekMap = new Map();
+        history.forEach(item => {
+          const wk = item.week || '本週';
+          if (!weekMap.has(wk)) weekMap.set(wk, []);
+          weekMap.get(wk).push(Number(item.weight));
+        });
+        const weekEntries = Array.from(weekMap.entries()).slice(-4);
+        return {
+          badge: '按星期計算（週均體重）',
+          title: '每週平均體重趨勢',
+          points: weekEntries.map(([wk, weights]) => {
+            const avg = weights.reduce((a, b) => a + b, 0) / weights.length;
+            return {
+              label: wk,
+              sub: `共 ${weights.length} 筆紀錄`,
+              weight: Number(avg.toFixed(1))
+            };
+          })
+        };
+      }
+
+      // 月份視角（含近期月份與目前體重對應之月份）
+      const currentW = Number(db.users_profile.weight) || history[history.length - 1].weight;
+      const monthSeeds = [
+        { label: '8 月', sub: '夏季起始紀錄', weight: Number((currentW + 1.6).toFixed(1)) },
+        { label: '9 月', sub: '開學／換季紀錄', weight: Number((currentW + 1.1).toFixed(1)) },
+        { label: '10 月', sub: '秋季穩定紀錄', weight: Number((currentW + 0.5).toFixed(1)) },
+        { label: '11 月', sub: '本月最新體重', weight: Number(currentW.toFixed(1)) }
+      ];
+      return {
+        badge: '按月份計算（月度趨勢）',
+        title: '每月體重趨勢摘要',
+        points: monthSeeds
+      };
+    }
+
+    function renderWeightTrendChart() {
+      const svg = document.getElementById('weight-trend-svg');
+      const xLabelsEl = document.getElementById('trend-x-labels');
+      const maxLabelEl = document.getElementById('trend-max-label');
+      const minLabelEl = document.getElementById('trend-min-label');
+      const badgeEl = document.getElementById('trend-range-badge');
+      const titleEl = document.getElementById('trend-summary-title');
+      const deltaPillEl = document.getElementById('trend-delta-pill');
+      const descEl = document.getElementById('trend-summary-desc');
+      const detailListEl = document.getElementById('trend-detail-list');
+      if (!svg || !xLabelsEl) return;
+
+      const series = buildTrendSeries(currentTrendPeriod);
+      const pts = series.points;
+      badgeEl.textContent = series.badge;
+      titleEl.textContent = series.title;
+
+      const weights = pts.map(p => p.weight);
+      let minW = Math.min(...weights);
+      let maxW = Math.max(...weights);
+      if (minW === maxW) {
+        minW = Number((minW - 0.5).toFixed(1));
+        maxW = Number((maxW + 0.5).toFixed(1));
+      } else {
+        const pad = Math.max(0.2, Number(((maxW - minW) * 0.2).toFixed(1)));
+        minW = Number((minW - pad).toFixed(1));
+        maxW = Number((maxW + pad).toFixed(1));
+      }
+
+      maxLabelEl.textContent = `最高：${Math.max(...weights).toFixed(1)} kg`;
+      minLabelEl.textContent = `最低：${Math.min(...weights).toFixed(1)} kg`;
+
+      const width = 300;
+      const height = 135;
+      const padLeft = 18;
+      const padRight = 18;
+      const padTop = 18;
+      const padBottom = 22;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const coords = pts.map((p, idx) => {
+        const x = pts.length === 1
+          ? width / 2
+          : padLeft + (idx / (pts.length - 1)) * plotW;
+        const ratio = (p.weight - minW) / (maxW - minW);
+        const y = padTop + (1 - ratio) * plotH;
+        return { x, y, ...p };
+      });
+
+      // 水平參考格線
+      const gridLines = [0, 0.5, 1].map(r => {
+        const y = padTop + r * plotH;
+        return `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" stroke="#DBEAFE" stroke-width="1" stroke-dasharray="3 3" />`;
+      }).join('');
+
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+      const areaPath = coords.length > 1
+        ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`
+        : '';
+
+      const dotsSvg = coords.map(c => `
+        <g>
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#FFFFFF" stroke="#FB923C" stroke-width="2.5" />
+          <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#1E293B">${c.weight.toFixed(1)}</text>
+        </g>
+      `).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        ${areaPath ? `<path d="${areaPath}" fill="url(#weightAreaGrad)" />` : ''}
+        <path d="${linePath}" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        ${dotsSvg}
+      `;
+
+      xLabelsEl.style.gridTemplateColumns = `repeat(${coords.length}, minmax(0, 1fr))`;
+      xLabelsEl.innerHTML = coords.map(c => `<span class="truncate">${c.label}</span>`).join('');
+
+      // 計算首尾變化
+      const firstW = pts[0].weight;
+      const lastW = pts[pts.length - 1].weight;
+      const diff = Number((lastW - firstW).toFixed(1));
+      if (diff < 0) {
+        deltaPillEl.textContent = `下降 ${Math.abs(diff).toFixed(1)} kg`;
+        deltaPillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-bold';
+        descEl.textContent = `在「${series.badge}」區間中，體重從 ${firstW.toFixed(1)} kg 下降至 ${lastW.toFixed(1)} kg，整體往目標穩步前進！`;
+      } else if (diff > 0) {
+        deltaPillEl.textContent = `上升 +${diff.toFixed(1)} kg`;
+        deltaPillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-clay-100 text-clay-600 font-bold';
+        descEl.textContent = `在「${series.badge}」區間中，體重從 ${firstW.toFixed(1)} kg 調整為 ${lastW.toFixed(1)} kg，可搭配飲食份量與作息微調。`;
+      } else {
+        deltaPillEl.textContent = `持平 0.0 kg`;
+        deltaPillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-cream-100 text-ink-700 font-bold';
+        descEl.textContent = `在「${series.badge}」區間中，體重維持在 ${lastW.toFixed(1)} kg 左右，表現穩定。`;
+      }
+
+      detailListEl.innerHTML = [...pts].reverse().map(p => `
+        <div class="flex items-center justify-between text-xs bg-cream-50 px-3 py-1.5 rounded-xl border border-cream-200/60">
+          <span class="font-semibold text-ink-800">${p.label} <span class="font-normal text-[11px] text-ink-400">(${p.sub})</span></span>
+          <span class="font-mono font-bold text-sage-700">${p.weight.toFixed(1)} kg</span>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tabName) {
+      const checkinSec = document.getElementById('tab-checkin');
+      const aiSec = document.getElementById('tab-ai');
+      const mealsSec = document.getElementById('tab-meals');
+      const trendSec = document.getElementById('tab-trend');
+      const navCheckin = document.getElementById('nav-checkin');
+      const navAi = document.getElementById('nav-ai');
+      const navMeals = document.getElementById('nav-meals');
+      const navTrend = document.getElementById('nav-trend');
+      const headerTitle = document.getElementById('app-header-title');
+      const aiDot = document.getElementById('ai-nav-dot');
+
+      const setInactive = (el) => {
+        if (!el) return;
+        el.classList.remove('text-sage-600', 'font-bold');
+        el.classList.add('text-ink-400', 'font-medium');
+      };
+      const setActive = (el) => {
+        if (!el) return;
+        el.classList.remove('text-ink-400', 'font-medium');
+        el.classList.add('text-sage-600', 'font-bold');
+      };
+
+      checkinSec.classList.add('hidden');
+      aiSec.classList.add('hidden');
+      if (mealsSec) mealsSec.classList.add('hidden');
+      if (trendSec) trendSec.classList.add('hidden');
+      setInactive(navCheckin);
+      setInactive(navAi);
+      setInactive(navMeals);
+      setInactive(navTrend);
+
+      if (tabName === 'checkin') {
+        checkinSec.classList.remove('hidden');
+        setActive(navCheckin);
+        headerTitle.textContent = '今日狀態打卡';
+      } else if (tabName === 'ai') {
+        aiSec.classList.remove('hidden');
+        setActive(navAi);
+        headerTitle.textContent = 'AI 狀態鏡建議';
+        if (aiDot) aiDot.classList.add('hidden');
+      } else if (tabName === 'meals') {
+        if (mealsSec) mealsSec.classList.remove('hidden');
+        setActive(navMeals);
+        headerTitle.textContent = '每日三餐推薦';
+        renderDailyMealPlan();
+      } else if (tabName === 'trend') {
+        if (trendSec) trendSec.classList.remove('hidden');
+        setActive(navTrend);
+        headerTitle.textContent = '體重趨勢圖表';
+        renderWeightTrendChart();
+      }
+      document.getElementById('phone-viewport').scrollTop = 0;
+    }
+
+    function toggleEditProfile() {
+      const editCard = document.getElementById('profile-edit-card');
+      editCard.classList.toggle('hidden');
+    }
+
+    function toggleChip(btnEl, group, value, allowMulti) {
+      if (!allowMulti) {
+        // 單選（如睡眠）
+        currentSelection[group] = value;
+        const container = btnEl.parentElement;
+        container.querySelectorAll('.chip-btn').forEach(el => el.classList.remove('chip-active'));
+        btnEl.classList.add('chip-active');
+      } else {
+        // 複選（如飲食與活動、身心感受）
+        const list = currentSelection[group];
+        const idx = list.indexOf(value);
+        if (idx > -1) {
+          // 若只剩最後一個選項則保留，避免完全沒選
+          if (list.length > 1) {
+            list.splice(idx, 1);
+            btnEl.classList.remove('chip-active');
+          } else {
+            showToast('💡', '每組至少保留 1 個狀態標籤喔');
+          }
+        } else {
+          list.push(value);
+          btnEl.classList.add('chip-active');
+        }
+      }
+      applyDynamicColorTheme(currentSelection);
+    }
+
+    function syncChipsWithSelection() {
+      document.querySelectorAll('[data-group]').forEach(container => {
+        const group = container.getAttribute('data-group');
+        const sel = currentSelection[group];
+        container.querySelectorAll('.chip-btn').forEach(btn => {
+          const attrVal = btn.getAttribute('onclick') || '';
+          const match = attrVal.match(/'([^']+)'\s*,\s*(true|false)\)/);
+          const chipVal = match ? match[1] : '';
+          if (group === 'sleep') {
+            btn.classList.toggle('chip-active', chipVal === sel);
+          } else {
+            btn.classList.toggle('chip-active', Array.isArray(sel) && sel.includes(chipVal));
+          }
+        });
+      });
+      applyDynamicColorTheme(currentSelection);
+    }
+
+    function submitStateCheckin() {
+      try {
+        const nextNum = db.daily_state_logs.length + 1;
+        const logId = `LOG-${String(nextNum).padStart(3, '0')}`;
+        const adviceId = `ADV-${String(nextNum).padStart(3, '0')}`;
+        const dietNote = document.getElementById('input-diet-note').value.trim();
+
+        const newLog = {
+          log_id: logId,
+          created_at: formatNowTime(),
+          sleep: currentSelection.sleep,
+          habits: [...currentSelection.habits],
+          moods: [...currentSelection.moods],
+          diet_note: dietNote
+        };
+
+        const aiResult = generateDynamicAIAdvice(db.users_profile, newLog);
+        const newAdvice = {
+          advice_id: adviceId,
+          log_id: logId,
+          created_at: formatNowTime(),
+          ...aiResult
+        };
+
+        db.daily_state_logs.push(newLog);
+        db.ai_advice_logs.push(newAdvice);
+        saveDB();
+        renderAllUI();
+
+        const aiDot = document.getElementById('ai-nav-dot');
+        if (aiDot) aiDot.classList.remove('hidden');
+
+        showToast('✨', `已儲存 ${logId} 並產出專屬 AI 建議！`);
+        switchTab('ai');
+      } catch (err) {
+        console.error('儲存狀態失敗：', err);
+        showToast('⚠️', '儲存時發生錯誤，請稍後再試');
+      }
+    }
+
+    function saveUserProfile() {
+      const gender = document.getElementById('input-gender').value;
+      const age = parseInt(document.getElementById('input-age').value, 10);
+      const height = parseFloat(document.getElementById('input-height').value);
+      const weight = parseFloat(document.getElementById('input-weight').value);
+      const occupation = document.getElementById('input-occupation').value;
+      const mealStyle = document.getElementById('input-meal-style').value;
+      const goalTitle = document.getElementById('input-goal-title').value;
+
+      if (!age || !height || !weight || !goalTitle) {
+        showToast('⚠️', '請完整填寫年齡、身高、體重與期望目標');
+        return;
+      }
+
+      const oldWeight = Number(db.users_profile.weight);
+      db.users_profile.prev_weight = oldWeight;
+      db.users_profile.gender = gender;
+      db.users_profile.age = age;
+      db.users_profile.height = height;
+      db.users_profile.weight = weight;
+      db.users_profile.occupation = occupation;
+      db.users_profile.meal_style = mealStyle;
+      db.users_profile.target_goal = goalTitle;
+      db.users_profile.updated_at = formatNowTime();
+
+      if (!Array.isArray(db.weight_history)) db.weight_history = [];
+      const now = new Date();
+      const todayLabel = `${now.getMonth() + 1}/${now.getDate()}`;
+      const existingToday = db.weight_history.find(item => item.date === todayLabel);
+      if (existingToday) {
+        existingToday.weight = weight;
+      } else {
+        db.weight_history.push({ date: todayLabel, week: '第 4 週', month: `${now.getMonth() + 1} 月`, weight });
+      }
+
+      if (db.daily_state_logs.length > 0 && db.ai_advice_logs.length > 0) {
+        const latestLog = db.daily_state_logs[db.daily_state_logs.length - 1];
+        const updatedAdvice = generateDynamicAIAdvice(db.users_profile, latestLog);
+        const lastIdx = db.ai_advice_logs.length - 1;
+        db.ai_advice_logs[lastIdx] = { ...db.ai_advice_logs[lastIdx], ...updatedAdvice };
+      }
+
+      saveDB();
+      toggleEditProfile();
+      renderAllUI();
+      showToast('✅', '基本資料（含年齡/職業/飲食習慣）已更新！');
+    }
+
+    // ==================== 4. 課堂演示一鍵情境與重置 ====================
+    function applyDemoScenario(type) {
+      if (type === 'A') {
+        // 🔴 紅燈情境：熬夜失眠＋油鹹甜食＋水腫疲憊（危險需改進）
+        db.users_profile.prev_weight = Number(db.users_profile.weight);
+        db.users_profile.gender = '男性';
+        db.users_profile.age = 32;
+        db.users_profile.height = 175;
+        db.users_profile.weight = 76.5;
+        db.users_profile.occupation = '高工時／忙碌族（幾乎沒時間）';
+        db.users_profile.meal_style = '全外食族（超商／便當／外送）';
+        db.users_profile.target_goal = '消小腹／久坐掰掰肉';
+        db.users_profile.updated_at = formatNowTime();
+
+        currentSelection = {
+          sleep: '熬夜失眠',
+          habits: ['外食偏油鹹', '甜食/手搖飲'],
+          moods: ['壓力想吃甜', '水腫疲憊']
+        };
+        document.getElementById('input-diet-note').value = '加班到半夜叫外送炸物，喝全糖手搖飲提神';
+      } else if (type === 'M') {
+        // 🟡 黃燈情境：晚睡偏少＋外食微累（勉強可接受）
+        db.users_profile.prev_weight = Number(db.users_profile.weight);
+        db.users_profile.gender = '女性';
+        db.users_profile.age = 24;
+        db.users_profile.height = 162;
+        db.users_profile.weight = 53.2;
+        db.users_profile.occupation = '久坐上班族（時間固定）';
+        db.users_profile.meal_style = '半外食半自煮';
+        db.users_profile.target_goal = '外食族控糖減鈉・穩定體態';
+        db.users_profile.updated_at = formatNowTime();
+
+        currentSelection = {
+          sleep: '晚睡偏少',
+          habits: ['外食偏油鹹', '有散步/伸展'],
+          moods: ['水腫疲憊']
+        };
+        document.getElementById('input-diet-note').value = '中午吃外食便當，下班有散步回家 15 分鐘';
+      } else {
+        // 🟢 綠燈情境：充足睡眠＋清淡飲食＋規律運動（狀態極佳）
+        db.users_profile.prev_weight = Number(db.users_profile.weight);
+        db.users_profile.gender = '女性';
+        db.users_profile.age = 21;
+        db.users_profile.height = 162;
+        db.users_profile.weight = 52.5;
+        db.users_profile.occupation = '學生（課業／彈性）';
+        db.users_profile.meal_style = '可自己下廚（備餐彈性高）';
+        db.users_profile.target_goal = '改善熬夜浮腫・上鏡不垮臉';
+        db.users_profile.updated_at = formatNowTime();
+
+        currentSelection = {
+          sleep: '充足 7hr+',
+          habits: ['清淡適中', '有氧/重訓'],
+          moods: ['精神不錯']
+        };
+        document.getElementById('input-diet-note').value = '自己水煮雞胸肉跟青菜，下午去操場慢跑 30 分鐘';
+      }
+      syncChipsWithSelection();
+      submitStateCheckin();
+    }
+
+    function resetDemoData() {
+      db = cloneDefaultDB();
+      currentSelection = {
+        sleep: '晚睡偏少',
+        habits: ['外食偏油鹹', '甜食/手搖飲'],
+        moods: ['壓力想吃甜', '水腫疲憊']
+      };
+      document.getElementById('input-diet-note').value = '午餐吃便當，下午喝半糖珍奶';
+      syncChipsWithSelection();
+      ensureInitialAdvice();
+      saveDB();
+      renderAllUI();
+      switchTab('checkin');
+      showToast('🔄', '已重置為預設範例資料');
+    }
+
+    // ==================== 5. 渲染手機畫面與右側資料庫表格 ====================
+    function renderAllUI() {
+      const profile = db.users_profile;
+      const bmiInfo = calculateBMIInfo(profile.height, profile.weight);
+      const latestLog = db.daily_state_logs[db.daily_state_logs.length - 1];
+      const latestAdvice = db.ai_advice_logs[db.ai_advice_logs.length - 1];
+
+      // 更新目標與基本資料顯示
+      document.getElementById('display-goal-title').textContent = profile.target_goal;
+      document.getElementById('display-basic-info').textContent = `${profile.gender} ｜ ${profile.age} 歲 ｜ ${profile.height} cm ｜ ${profile.weight} kg`;
+      document.getElementById('display-bmi-info').textContent = `BMI：${bmiInfo.bmi}（${bmiInfo.status}）`;
+      document.getElementById('display-occupation').textContent = profile.occupation;
+      document.getElementById('display-meal-style').textContent = profile.meal_style;
+
+      document.getElementById('input-gender').value = profile.gender;
+      document.getElementById('input-age').value = profile.age;
+      document.getElementById('input-height').value = profile.height;
+      populateWeightOptions(profile.weight);
+      document.getElementById('input-weight').value = Number(profile.weight).toFixed(1);
+      document.getElementById('input-occupation').value = profile.occupation;
+      document.getElementById('input-meal-style').value = profile.meal_style;
+      document.getElementById('input-goal-title').value = profile.target_goal;
+
+      // 更新 AI 建議分頁內容
+      if (latestAdvice && latestLog) {
+        document.getElementById('ai-log-badge').textContent = latestLog.log_id;
+        const allTags = [latestLog.sleep, ...latestLog.habits, ...latestLog.moods];
+        document.getElementById('ai-trigger-tags').innerHTML = allTags
+          .map(tag => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold">${tag}</span>`)
+          .join('');
+        document.getElementById('ai-state-comparison').textContent = latestAdvice.comparison;
+        document.getElementById('ai-diet-heading').textContent = latestAdvice.diet_heading || '🥗 專屬飲食建議';
+        document.getElementById('ai-advice-diet').textContent = latestAdvice.diet_advice;
+        document.getElementById('ai-exercise-heading').textContent = latestAdvice.exercise_heading || '🏃 專屬運動建議';
+        document.getElementById('ai-advice-exercise').textContent = latestAdvice.exercise_advice;
+        document.getElementById('ai-advice-sleep').textContent = latestAdvice.sleep_advice;
+      }
+
+      // 更新每週小總結與鼓勵標語
+      const weeklyInfo = generateWeeklySummary(profile, db.daily_state_logs);
+      document.getElementById('weekly-weight-badge').textContent = weeklyInfo.weightBadgeText;
+      document.getElementById('weekly-summary-compare').textContent = weeklyInfo.compareText;
+      document.getElementById('weekly-encouragement-banner').textContent = weeklyInfo.encouragement;
+      // 同步更新體重趨勢圖表與每日三餐推薦
+      renderWeightTrendChart();
+      renderDailyMealPlan();
+
+      // 更新右側資料庫表格 1：users_profile
+      document.getElementById('db-table-users').innerHTML = `
+        <tr class="bg-sage-50/50">
+          <td class="py-2.5 px-2 font-mono text-sage-700 font-bold">${profile.user_id}</td>
+          <td class="py-2.5 px-2">${profile.gender}</td>
+          <td class="py-2.5 px-2 font-semibold">${profile.age} 歲</td>
+          <td class="py-2.5 px-2">${profile.height} cm</td>
+          <td class="py-2.5 px-2">${profile.weight} kg</td>
+          <td class="py-2.5 px-2 font-mono text-sage-700">${bmiInfo.bmi} <span class="font-sans text-[11px]">(${bmiInfo.status})</span></td>
+          <td class="py-2.5 px-2 text-ink-700">${profile.occupation}</td>
+          <td class="py-2.5 px-2 text-ink-700">${profile.meal_style}</td>
+          <td class="py-2.5 px-2 font-bold text-sage-700">${profile.target_goal}</td>
+        </tr>
+      `;
+
+      // 更新右側資料庫表格 2：daily_state_logs
+      const logsBody = document.getElementById('db-table-logs');
+      document.getElementById('db-logs-count').textContent = `共 ${db.daily_state_logs.length} 筆`;
+      logsBody.innerHTML = [...db.daily_state_logs].reverse().map(log => `
+        <tr class="hover:bg-cream-50/80 transition">
+          <td class="py-2 px-2 font-mono font-semibold text-clay-600">${log.log_id}</td>
+          <td class="py-2 px-2 text-ink-500 whitespace-nowrap">${log.created_at}</td>
+          <td class="py-2 px-2 font-medium whitespace-nowrap">${log.sleep}</td>
+          <td class="py-2 px-2">
+            <div class="flex flex-wrap gap-1">
+              ${log.habits.map(h => `<span class="px-1.5 py-0.5 rounded bg-sage-100 text-sage-700 text-[11px]">${h}</span>`).join('')}
+            </div>
+          </td>
+          <td class="py-2 px-2">
+            <div class="flex flex-wrap gap-1">
+              ${log.moods.map(m => `<span class="px-1.5 py-0.5 rounded bg-clay-100 text-clay-600 text-[11px]">${m}</span>`).join('')}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      // 更新右側資料庫表格 3：ai_advice_logs
+      const adviceBody = document.getElementById('db-table-advice');
+      adviceBody.innerHTML = [...db.ai_advice_logs].reverse().map(adv => `
+        <tr class="hover:bg-cream-50/80 transition">
+          <td class="py-2 px-2 font-mono font-semibold text-ink-800 whitespace-nowrap">${adv.advice_id}</td>
+          <td class="py-2 px-2 font-mono text-clay-600 whitespace-nowrap">${adv.log_id}</td>
+          <td class="py-2 px-2 text-ink-700">${adv.trigger_reason}</td>
+          <td class="py-2 px-2 text-ink-600">${adv.summary}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== 6. 工具與初始化函式 ====================
+    function populateWeightOptions(selectedWeight) {
+      const selectEl = document.getElementById('input-weight');
+      if (!selectEl) return;
+      const targetVal = Number(selectedWeight);
+      const options = [];
+      for (let w = 35.0; w <= 130.0; w += 0.5) {
+        const valStr = w.toFixed(1);
+        options.push(`<option value="${valStr}">${valStr} kg</option>`);
+      }
+      // 若超出範圍則補上該數值，避免選單無法顯示
+      if (!Number.isNaN(targetVal) && (targetVal < 35.0 || targetVal > 130.0)) {
+        const customStr = targetVal.toFixed(1);
+        options.unshift(`<option value="${customStr}">${customStr} kg</option>`);
+      }
+      selectEl.innerHTML = options.join('');
+    }
+
+    function cloneDefaultDB() {
+      return JSON.parse(JSON.stringify(DEFAULT_DB));
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultDB();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.users_profile || !Array.isArray(parsed.daily_state_logs)) {
+          return cloneDefaultDB();
+        }
+        return {
+          users_profile: { ...DEFAULT_DB.users_profile, ...parsed.users_profile },
+          weight_history: Array.isArray(parsed.weight_history) && parsed.weight_history.length > 0
+            ? parsed.weight_history
+            : cloneDefaultDB().weight_history,
+          daily_state_logs: parsed.daily_state_logs,
+          ai_advice_logs: Array.isArray(parsed.ai_advice_logs) ? parsed.ai_advice_logs : []
+        };
+      } catch (e) {
+        console.warn('讀取本地儲存失敗，使用預設資料：', e);
+        return cloneDefaultDB();
+      }
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        console.warn('寫入本地儲存失敗：', e);
+      }
+    }
+
+    function ensureInitialAdvice() {
+      if (db.daily_state_logs.length > 0 && db.ai_advice_logs.length === 0) {
+        db.ai_advice_logs = db.daily_state_logs.map((log, idx) => ({
+          advice_id: `ADV-${String(idx + 1).padStart(3, '0')}`,
+          log_id: log.log_id,
+          created_at: log.created_at,
+          ...generateDynamicAIAdvice(db.users_profile, log)
+        }));
+      }
+    }
+
+    function formatNowTime() {
+      const now = new Date();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      return `${mm}/${dd} ${hh}:${min}`;
+    }
+
+    let toastTimer = null;
+    function showToast(icon, message) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = message;
+      box.classList.remove('translate-y-20', 'opacity-0');
+      box.classList.add('translate-y-0', 'opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('translate-y-0', 'opacity-100');
+        box.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+
+    // 啟動初始化
+    let db = loadDB();
+    let currentSelection = {
+      sleep: '晚睡偏少',
+      habits: ['外食偏油鹹', '甜食/手搖飲'],
+      moods: ['壓力想吃甜', '水腫疲憊']
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateWeightOptions(db.users_profile.weight);
+      const latestLog = db.daily_state_logs[db.daily_state_logs.length - 1];
+      if (latestLog) {
+        currentSelection = {
+          sleep: latestLog.sleep || '晚睡偏少',
+          habits: Array.isArray(latestLog.habits) && latestLog.habits.length ? [...latestLog.habits] : ['外食偏油鹹'],
+          moods: Array.isArray(latestLog.moods) && latestLog.moods.length ? [...latestLog.moods] : ['水腫疲憊']
+        };
+        document.getElementById('input-diet-note').value = latestLog.diet_note || '';
+      }
+      syncChipsWithSelection();
+      ensureInitialAdvice();
+      saveDB();
+      renderAllUI();
+    });
+  </script>
+</body>
+</html>
